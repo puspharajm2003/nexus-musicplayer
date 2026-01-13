@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2dd4bf;
+            --secondary: #a855f7;
+            --bg-gradient: linear-gradient(to bottom right, #0f172a, #1e1b4b);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: white;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 10;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(45, 212, 191, 0.2);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .tab.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-weight: 500;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: float 10s infinite alternate;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-animation">
+        <div class="particle" style="top: -10%; left: -10%; width: 500px; height: 500px; background: #2dd4bf;"></div>
+        <div class="particle"
+            style="bottom: -10%; right: -10%; width: 600px; height: 600px; background: #a855f7; animation-delay: -5s;">
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold mb-2 tracking-tight">NEXUS</h1>
+            <p class="text-gray-400 text-sm">Enter the soundscape</p>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-target="login-form">Login</div>
+            <div class="tab" data-target="signup-form">Sign Up</div>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+            <div class="input-group">
+                <input type="email" id="login-email" class="input-field" placeholder="Email" required>
+            </div>
+            <div class="input-group relative">
+                <input type="password" id="login-password" class="input-field" placeholder="Password" required>
+                <i class="fas fa-eye absolute right-4 top-3.5 text-gray-400 cursor-pointer toggle-password"
+                    data-target="login-password"></i>
+            </div>
+            <button type="submit" class="btn-primary">Connect</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" class="hidden">
+            <div class="input-group">
+                <input type="text" id="signup-username" class="input-field" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <input type="email" id="signup-email" class="input-field" placeholder="Email" required>
+            </div>
+            <div class="input-group relative">
+                <input type="password" id="signup-password" class="input-field" placeholder="Password" required>
+                <i class="fas fa-eye absolute right-4 top-3.5 text-gray-400 cursor-pointer toggle-password"
+                    data-target="signup-password"></i>
+            </div>
+            <button type="submit" class="btn-primary">Create Identity</button>
+        </form>
+
+        <div id="error-message" class="error-msg"></div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const errorMsg = document.getElementById('error-message');
+
+        // Tab Switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                if (tab.dataset.target === 'login-form') {
+                    loginForm.classList.remove('hidden');
+                    signupForm.classList.add('hidden');
+                } else {
+                    loginForm.classList.add('hidden');
+                    signupForm.classList.remove('hidden');
+                }
+                errorMsg.textContent = '';
+            });
+        });
+
+        // Password Toggle Logic
+        document.querySelectorAll('.toggle-password').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const targetId = icon.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Login Logic
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            errorMsg.textContent = 'Connecting...';
+
+            try {
+                if (!window.authAPI) throw new Error("Auth API not found. Is preload.js loaded?");
+                const result = await window.authAPI.login(email, password);
+                if (result.success) {
+                    localStorage.setItem('nexus_user', JSON.stringify(result.user));
+                    window.location.href = 'test.html';
+                } else {
+                    errorMsg.textContent = result.error;
+                }
+            } catch (err) {
+                errorMsg.textContent = "Login Error: " + err.message;
+                console.error(err);
+            }
+        });
+
+        // Signup Logic
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('signup-username').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            errorMsg.textContent = 'Creating account...';
+
+            try {
+                if (!window.authAPI) throw new Error("Auth API not found. Is preload.js loaded?");
+                const result = await window.authAPI.signup(username, email, password);
+                if (result.success) {
+                    localStorage.setItem('nexus_user', JSON.stringify(result.user));
+                    window.location.href = 'test.html';
+                } else {
+                    errorMsg.textContent = result.error;
+                }
+            } catch (err) {
+                errorMsg.textContent = "Signup failed: " + err.message;
+                console.error(err);
+            }
+        });
+
+        // Connection Check
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!window.authAPI) {
+                const banner = document.createElement('div');
+                banner.className = 'fixed top-0 left-0 w-full bg-red-600 text-white text-center p-2 z-50';
+                banner.innerHTML = '<i class="fas fa-exclamation-circle"></i> Backend not connected. Please run <b>npm start</b> and ensuring dependencies are installed.';
+                document.body.appendChild(banner);
+                console.error('Auth API missing - Preload script failed');
+            }
+        });
+    </script>
+</body>
+
+</html>
