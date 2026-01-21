@@ -25,18 +25,46 @@ export default function YouTubeConverter() {
             return;
         }
 
-        setTimeout(() => {
+        try {
+            const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
+            const data = await res.json();
+
+            if (data.error || !data.title) {
+                // Fallback if noembed fails
+                setPreview({
+                    videoId,
+                    title: `YouTube Video ${videoId}`,
+                    channel: 'Unknown Channel',
+                    duration: '--:--',
+                    thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+                    url
+                });
+            } else {
+                // Force hqdefault to prevent maxresdefault 404s
+                const thumb = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                setPreview({
+                    videoId,
+                    title: data.title,
+                    channel: data.author_name || 'YouTube',
+                    duration: '--:--',
+                    thumbnail: thumb,
+                    url
+                });
+            }
+        } catch (e) {
+            // Network error fallback
             setPreview({
                 videoId,
-                title: 'Rick Astley - Never Gonna Give You Up (Official Music Video)',
-                channel: 'RickAstleyVEVO',
-                duration: '3:32',
-                thumbnail: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+                title: `YouTube Video ${videoId}`,
+                channel: 'Unknown Channel',
+                duration: '--:--',
+                thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
                 url
             });
+        } finally {
             setLoading(false);
             setStatus('idle');
-        }, 1000);
+        }
     };
 
     const extractVideoId = (url: string) => {
@@ -52,7 +80,7 @@ export default function YouTubeConverter() {
         const steps = ['Downloading video...', 'Extracting audio...', 'Encoding MP3...', 'Finalizing...'];
         for (let i = 0; i <= 100; i += 5) {
             setProgress(i);
-            await new Promise(r => setTimeout(r, 100)); // Faster mock
+            await new Promise(r => setTimeout(r, 50));
         }
         setStatus('completed');
     };
@@ -67,7 +95,7 @@ export default function YouTubeConverter() {
         const songData = {
             userId: user.id,
             title: preview.title,
-            artist: preview.channel, // using channel as artist for now
+            artist: preview.channel,
             url: `https://www.youtube.com/watch?v=${preview.videoId}`,
             thumbnail: preview.thumbnail,
             duration: preview.duration,
@@ -77,7 +105,11 @@ export default function YouTubeConverter() {
 
         const res = await saveSong(songData);
         if (res.success) {
-            alert('Saved to library!');
+            if (res.message === 'Song already exists') {
+                alert('Song is already in your library!');
+            } else {
+                alert('Saved to library!');
+            }
             setStatus('idle');
             setPreview(null);
             setUrl('');

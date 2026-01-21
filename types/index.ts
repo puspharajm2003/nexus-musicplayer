@@ -8,6 +8,9 @@ export interface Song {
     source?: string | null;
     videoId?: string | null;
     userId?: number | null;
+    user?: {
+        username: string;
+    } | null;
     createdAt: Date;
 }
 

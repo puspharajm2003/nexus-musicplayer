@@ -37,4 +37,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             if (match) {
                 return res.status(200).json({
                     success: true,
-                    us
+                    user: { id: user.id, username: user.username, email: user.email }
+                });
+            } else {
+                console.log('Password comparison failed.');
+            }
+        } else {
+            console.log('User not found in database.');
+        }
+        return res.status(401).json({ success: false, error: 'Invalid credentials' });
+    } catch (err) {
+        console.error('Login error:', err);
+        return res.status(500).json({ success: false, error: 'Database error' });
+    }
+}

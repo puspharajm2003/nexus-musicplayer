@@ -1,6 +1,6 @@
 import { Song } from '@/types';
 
-export const saveSong = async (songData: Partial<Song>): Promise<{ success: boolean; error?: string }> => {
+export const saveSong = async (songData: Partial<Song>): Promise<{ success: boolean; error?: string; message?: string }> => {
     try {
         const res = await fetch('/api/songs', {
             method: 'POST',
