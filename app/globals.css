@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Default Theme: Premium Navy/Royal Blue */
+    --bg-main: #020617;
+    /* Very deep navy/black */
+    --bg-secondary: #0f172a;
+    /* Slate 900 */
+    --bg-glass: rgba(15, 23, 42, 0.7);
+
+    --text-main: #f8fafc;
+    --text-secondary: #94a3b8;
+
+    --primary: #3b82f6;
+    /* Royal Blue */
+    --primary-glow: #60a5fa;
+
+    --accent: #6366f1;
+    /* Indigo */
+
+    --border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  [data-theme='obsidian'] {
+    --bg-main: #000000;
+    --bg-secondary: #121212;
+    --bg-glass: rgba(20, 20, 20, 0.8);
+    --primary: #f59e0b;
+    /* Gold */
+    --primary-glow: #fbbf24;
+    --accent: #d97706;
+  }
+
+  [data-theme='midnight'] {
+    --bg-main: #1e1b4b;
+    /* Deep Indigo */
+    --bg-secondary: #312e81;
+    --bg-glass: rgba(49, 46, 129, 0.6);
+    --primary: #c084fc;
+    /* Purple */
+    --primary-glow: #d8b4fe;
+    --accent: #a855f7;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+  }
+
+  .glass-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .glass-icon {
+    @apply p-3 rounded-xl transition-all duration-300 cursor-pointer flex items-center justify-center;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+  }
+
+  .glass-icon:hover {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 0 15px var(--primary);
+  }
+
+  /* Text Utilities */
+  .text-primary {
+    color: var(--primary);
+  }
+
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+
+  /* Background Utilities */
+  .bg-primary {
+    background-color: var(--primary);
+  }
+
+  .bg-surface {
+    background-color: var(--bg-secondary);
+  }
+
+  /* Interactive Elements */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Animations */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}

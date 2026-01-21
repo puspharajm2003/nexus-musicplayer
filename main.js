@@ -29,6 +29,10 @@ async function initDB() {
                 title VARCHAR(255) NOT NULL,
                 artist VARCHAR(255),
                 url TEXT,
+                thumbnail TEXT,
+                duration VARCHAR(50),
+                source VARCHAR(50) DEFAULT 'local',
+                video_id VARCHAR(50),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         `);
@@ -58,7 +62,7 @@ function createWindow() {
     });
 
     // Start with Login Page
-    mainWindow.loadFile('login.html');
+    mainWindow.loadFile('index.html');
 }
 
 app.whenReady().then(() => {
@@ -120,13 +124,12 @@ ipcMain.handle('auth:signup', async (event, { username, email, password }) => {
     }
 });
 
-// Save Song Handler
-ipcMain.handle('songs:save', async (event, { userId, title, artist, url }) => {
+ipcMain.handle('songs:save', async (event, { userId, title, artist, url, thumbnail, duration, source, videoId }) => {
     const client = await pool.connect();
     try {
         await client.query(
-            'INSERT INTO user_songs (user_id, title, artist, url) VALUES ($1, $2, $3, $4)',
-            [userId, title, artist, url]
+            'INSERT INTO user_songs (user_id, title, artist, url, thumbnail, duration, source, video_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+            [userId, title, artist, url, thumbnail, duration, source, videoId]
         );
         return { success: true };
     } catch (err) {

@@ -2,11 +2,17 @@
 <html lang="en">
 
 <head>
+    <script>
+        if (!localStorage.getItem('nexus_user')) {
+            window.location.href = 'login.html';
+        }
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NEXUS | Premium Music Player</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -111,6 +117,7 @@
                 grid-template-columns: 80px 1fr;
                 grid-template-rows: 1fr auto;
             }
+
             .player-card {
                 grid-column: 1 / -1;
                 grid-row: 2;
@@ -128,6 +135,7 @@
                 grid-template-columns: 1fr;
                 padding: 12px;
             }
+
             .sidebar-rail {
                 display: none;
             }
@@ -149,16 +157,19 @@
 
         /* Player Card */
         .player-card {
-            background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
-            border-radius: 32px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.9) 0%, rgba(219, 39, 119, 0.9) 100%);
+            border-radius: 40px;
             padding: 32px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 25px 50px -12px rgba(139, 92, 246, 0.5),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(40px);
         }
 
         .player-card::before {
@@ -172,76 +183,41 @@
             pointer-events: none;
         }
 
-        /* Spinning Disk */
-        .disk-container {
+        /* Modern Album Art */
+        .art-container {
             width: 280px;
             height: 280px;
-            margin: 0 auto 32px;
+            margin: 0 auto 24px;
             position: relative;
-            border-radius: 50%;
-            box-shadow: 
-                0 20px 60px rgba(0, 0, 0, 0.6),
-                inset 0 0 20px rgba(0, 0, 0, 0.8);
-            background: #0f0f0f;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.3s ease;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
         }
 
-        .disk-container:hover {
-            transform: scale(1.02);
-        }
-
-        .disk-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: 50%;
-            background: repeating-radial-gradient(#1a1a1a 0, #1a1a1a 2px, #222 3px, #222 4px);
-            mask-image: radial-gradient(black 40%, transparent 40%);
-            opacity: 0.6;
-            z-index: 0;
+        .art-container:hover {
+            transform: scale(1.05) translateY(-5px);
         }
 
         #album-art {
             width: 100%;
             height: 100%;
-            border-radius: 50%;
+            border-radius: 24px;
             object-fit: cover;
-            animation: spin-slow 20s linear infinite;
-            animation-play-state: paused;
-            z-index: 1;
-            border: 8px solid #1a1a1a;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
         }
 
-        .disk-container.playing #album-art {
-            animation-play-state: running;
-        }
-
-        .center-hole {
+        .art-glow {
             position: absolute;
-            width: 60px;
-            height: 60px;
-            background: #111;
-            border-radius: 50%;
-            z-index: 2;
-            border: 3px solid #333;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .center-hole::after {
-            content: '';
-            width: 12px;
-            height: 12px;
-            background: #000;
-            border-radius: 50%;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 0;
+            background: inherit;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.6;
+            transform: translateY(20px);
         }
 
         /* Progress Bar */
@@ -474,7 +450,7 @@
             border: 1px solid rgba(139, 92, 246, 0.3);
             border-radius: 24px;
             padding: 32px;
-            width: 400px;
+            width: 100%;
             max-width: 90%;
             box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.2);
             animation: slide-up 0.3s ease-out;
@@ -497,8 +473,13 @@
 
         /* Animations */
         @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         .animate-spin-slow {
@@ -650,7 +631,8 @@
                     <div class="grid grid-cols-2 gap-6 mb-8">
                         <div class="glass-card p-6 rounded-2xl">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                                <div
+                                    class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center">
                                     <i class="fas fa-play"></i>
                                 </div>
                                 <div>
@@ -661,7 +643,8 @@
                         </div>
                         <div class="glass-card p-6 rounded-2xl">
                             <div class="flex items-center gap-3 mb-4">
-                                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center">
+                                <div
+                                    class="w-12 h-12 rounded-full bg-gradient-to-br from-secondary to-primary flex items-center justify-center">
                                     <i class="fas fa-clock"></i>
                                 </div>
                                 <div>
@@ -676,163 +659,258 @@
                         <div id="top-artists"></div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <!-- Player Card -->
-        <div class="player-card">
-            <!-- Disk Container -->
-            <div class="disk-container" id="disk-container">
-                <img id="album-art" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800" alt="Album Art">
-                <div class="center-hole"></div>
-            </div>
+                <!-- YouTube View -->
+                <div id="youtube-view" class="tab-content hidden">
+                    <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                        <i class="fab fa-youtube text-red-500"></i> YouTube Converter
+                    </h2>
 
-            <!-- Track Info -->
-            <div class="text-center mb-6">
-                <h2 id="track-title" class="text-2xl font-bold mb-1">No track loaded</h2>
-                <p id="track-artist" class="text-gray-200">Add music to begin</p>
-                <div class="flex items-center justify-center gap-4 mt-3">
-                    <button id="artist-info-btn" class="control-btn !w-8 !h-8" disabled>
-                        <i class="fas fa-info"></i>
-                    </button>
-                    <button id="like-btn" class="control-btn !w-8 !h-8">
-                        <i class="far fa-heart"></i>
-                    </button>
+                    <!-- Search Section -->
+                    <div class="glass-card p-6 rounded-2xl mb-8">
+                        <div class="flex gap-4">
+                            <input type="text" id="yt-url-input"
+                                class="flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary transition-colors"
+                                placeholder="Paste YouTube Link here...">
+                            <button id="yt-convert-btn"
+                                class="bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-xl font-bold transition-all transform hover:scale-105 shadow-lg shadow-red-600/30">
+                                <i class="fas fa-bolt"></i> Extract
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Preview Section -->
+                    <div id="yt-preview-section" class="hidden">
+                        <div class="glass-card p-6 rounded-2xl flex gap-6 items-start mb-8">
+                            <img id="yt-thumbnail" src=""
+                                class="w-48 h-36 object-cover rounded-xl shadow-lg border border-white/10">
+                            <div class="flex-1">
+                                <h3 id="yt-title" class="text-xl font-bold mb-2"></h3>
+                                <div class="flex gap-4 text-sm text-gray-400 mb-4">
+                                    <span class="flex items-center gap-2"><i class="fas fa-user-circle"></i> <span
+                                            id="yt-channel"></span></span>
+                                    <span class="flex items-center gap-2"><i class="fas fa-clock"></i> <span
+                                            id="yt-duration"></span></span>
+                                </div>
+                                <div class="grid grid-cols-5 gap-3" id="yt-quality-grid"></div>
+                                <button id="yt-start-btn"
+                                    class="mt-6 w-full bg-gradient-to-r from-primary to-accent py-3 rounded-xl font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all">
+                                    <i class="fas fa-file-audio"></i> Start Conversion
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Section -->
+                    <div id="yt-progress-section" class="hidden glass-card p-12 rounded-2xl text-center mb-8">
+                        <div class="w-full bg-white/5 rounded-full h-4 mb-4 overflow-hidden">
+                            <div id="yt-progress-bar"
+                                class="h-full bg-gradient-to-r from-primary to-accent w-0 transition-all duration-300">
+                            </div>
+                        </div>
+                        <p id="yt-progress-text" class="text-gray-300 animate-pulse">0% - Initializing...</p>
+                    </div>
+
+                    <!-- Download/Save Section -->
+                    <div id="yt-download-section" class="hidden text-center py-8">
+                        <div
+                            class="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-6 shadow-xl shadow-green-500/30 animate-bounce">
+                            <i class="fas fa-check text-white"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-2">Conversion Complete!</h3>
+                        <p class="text-gray-400 mb-8">Ready to add to your library</p>
+                        <button id="yt-save-library-btn"
+                            class="bg-white text-black px-8 py-3 rounded-xl font-bold hover:bg-gray-200 transition-all transform hover:scale-105">
+                            <i class="fas fa-plus-circle"></i> Save to Library
+                        </button>
+                    </div>
+
+                    <!-- Stats Section -->
+                    <div class="grid grid-cols-3 gap-6 mt-12">
+                        <div class="glass-card p-4 rounded-xl text-center">
+                            <div class="text-xs text-gray-400 mb-1">Total Conversions</div>
+                            <div id="yt-stats-total" class="text-2xl font-bold text-primary">0</div>
+                        </div>
+                        <div class="glass-card p-4 rounded-xl text-center">
+                            <div class="text-xs text-gray-400 mb-1">Success Rate</div>
+                            <div id="yt-stats-success" class="text-2xl font-bold text-green-400">0%</div>
+                        </div>
+                        <div class="glass-card p-4 rounded-xl text-center">
+                            <div class="text-xs text-gray-400 mb-1">Avg Time</div>
+                            <div id="yt-stats-time" class="text-2xl font-bold text-accent">0s</div>
+                        </div>
+                    </div>
+                </div> <!-- Close youtube-view -->
+            </div> <!-- Close content-area -->
+        </div> <!-- Close center-content -->
+
+        <!-- Player Sidebar (Right Column) -->
+        <div class="player-sidebar h-full flex flex-col justify-center">
+            <div class="player-card w-full h-full max-h-[90vh] flex flex-col justify-between">
+                <!-- Disk Container -->
+                <div class="disk-container" id="disk-container">
+                    <img id="album-art" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800"
+                        alt="Album Art">
+                    <div class="center-hole"></div>
                 </div>
-            </div>
 
-            <!-- Progress Bar -->
-            <div class="mb-8">
-                <div class="progress-container" id="progress-container">
-                    <div class="progress-fill" id="progress-fill"></div>
-                </div>
-                <div class="flex justify-between text-sm text-gray-200 mt-2">
-                    <span id="current-time">0:00</span>
-                    <span id="duration">0:00</span>
-                </div>
-            </div>
-
-            <!-- Controls -->
-            <div class="flex justify-between items-center mb-8">
-                <button id="shuffle-btn" class="control-btn" title="Shuffle">
-                    <i class="fas fa-random"></i>
-                </button>
-                <button id="prev-btn" class="control-btn" title="Previous">
-                    <i class="fas fa-step-backward"></i>
-                </button>
-                <button id="play-pause-btn" class="play-btn" title="Play/Pause">
-                    <i id="play-icon" class="fas fa-play"></i>
-                </button>
-                <button id="next-btn" class="control-btn" title="Next">
-                    <i class="fas fa-step-forward"></i>
-                </button>
-                <button id="repeat-btn" class="control-btn" title="Repeat">
-                    <i class="fas fa-redo"></i>
-                </button>
-            </div>
-
-            <!-- Volume & EQ Controls -->
-            <div class="flex justify-between items-center relative">
-                <div class="relative">
-                    <button id="mute-btn" class="control-btn !w-10 !h-10" title="Volume">
-                        <i class="fas fa-volume-up"></i>
-                    </button>
-                    <div class="volume-popup" id="volume-popup">
-                        <input type="range" id="volume-slider" min="0" max="100" value="70" 
-                               class="w-2 h-24 bg-gray-600 rounded-lg appearance-none cursor-pointer"
-                               style="-webkit-appearance: slider-vertical;">
+                <!-- Track Info -->
+                <div class="text-center mb-6">
+                    <h2 id="track-title" class="text-2xl font-bold mb-1">No track loaded</h2>
+                    <p id="track-artist" class="text-gray-200">Add music to begin</p>
+                    <div class="flex items-center justify-center gap-4 mt-3">
+                        <button id="artist-info-btn" class="control-btn !w-8 !h-8" disabled>
+                            <i class="fas fa-info"></i>
+                        </button>
+                        <button id="like-btn" class="control-btn !w-8 !h-8">
+                            <i class="far fa-heart"></i>
+                        </button>
                     </div>
                 </div>
-                
-                <div class="relative">
-                    <button id="eq-btn" class="control-btn !w-10 !h-10" title="Equalizer">
-                        <i class="fas fa-sliders-h"></i>
+
+                <!-- Progress Bar -->
+                <div class="mb-8">
+                    <div class="progress-container" id="progress-container">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-200 mt-2 font-medium">
+                        <span id="current-time">0:00</span>
+                        <span id="remaining-time" class="text-xs text-gray-400">-0:00</span>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex justify-between items-center mb-8">
+                    <button id="shuffle-btn" class="control-btn" title="Shuffle">
+                        <i class="fas fa-random"></i>
                     </button>
-                    <div class="eq-popup" id="eq-popup">
-                        <h4 class="font-semibold mb-4 text-center">Equalizer</h4>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="text-xs text-gray-400 block mb-2">Bass</label>
-                                <input type="range" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer" 
-                                       min="-12" max="12" value="0" data-band="bass">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-400 block mb-2">Mid</label>
-                                <input type="range" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer" 
-                                       min="-12" max="12" value="0" data-band="mid">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-400 block mb-2">Treble</label>
-                                <input type="range" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer" 
-                                       min="-12" max="12" value="0" data-band="treble">
+                    <button id="prev-btn" class="control-btn" title="Previous">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button id="play-pause-btn" class="play-btn" title="Play/Pause">
+                        <i id="play-icon" class="fas fa-play"></i>
+                    </button>
+                    <button id="next-btn" class="control-btn" title="Next">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <button id="repeat-btn" class="control-btn" title="Repeat">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+
+                <!-- Volume & EQ Controls -->
+                <div class="flex justify-between items-center relative">
+                    <div class="relative">
+                        <button id="mute-btn" class="control-btn !w-10 !h-10" title="Volume">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                        <div class="volume-popup" id="volume-popup">
+                            <input type="range" id="volume-slider" min="0" max="100" value="70"
+                                class="w-2 h-24 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                                style="-webkit-appearance: slider-vertical; appearance: slider-vertical;">
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <button id="eq-btn" class="control-btn !w-10 !h-10" title="Equalizer">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
+                        <div class="eq-popup" id="eq-popup">
+                            <h4 class="font-semibold mb-4 text-center">Equalizer</h4>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-2">Bass</label>
+                                    <input type="range"
+                                        class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                                        min="-12" max="12" value="0" data-band="bass">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-2">Mid</label>
+                                    <input type="range"
+                                        class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                                        min="-12" max="12" value="0" data-band="mid">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-2">Treble</label>
+                                    <input type="range"
+                                        class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer"
+                                        min="-12" max="12" value="0" data-band="treble">
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- AI Assistant Chat -->
-    <div class="modal-overlay" id="ai-chat-modal">
-        <div class="modal-content" style="width: 500px; height: 600px; display: flex; flex-direction: column;">
-            <div class="flex justify-between items-center mb-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center">
-                        <i class="fas fa-robot"></i>
+        <!-- AI Assistant Chat -->
+        <div class="modal-overlay" id="ai-chat-modal">
+            <div class="modal-content" style="width: 500px; height: 600px; display: flex; flex-direction: column;">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold">AI Assistant</h3>
+                            <p class="text-xs text-gray-400">Powered by Gemini</p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 class="font-semibold">AI Assistant</h3>
-                        <p class="text-xs text-gray-400">Powered by Gemini</p>
+                    <button id="close-ai-btn" class="control-btn !w-8 !h-8">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div id="ai-chat-messages" class="flex-1 overflow-y-auto mb-4 space-y-4">
+                    <div class="ai-message glass-card p-4 rounded-2xl max-w-[80%]">
+                        <p class="text-sm">Hello! I'm your music assistant. Ask me about artists, get
+                            recommendations, or
+                            analyze your music taste.</p>
                     </div>
                 </div>
-                <button id="close-ai-btn" class="control-btn !w-8 !h-8">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-            <div id="ai-chat-messages" class="flex-1 overflow-y-auto mb-4 space-y-4">
-                <div class="ai-message glass-card p-4 rounded-2xl max-w-[80%]">
-                    <p class="text-sm">Hello! I'm your music assistant. Ask me about artists, get recommendations, or analyze your music taste.</p>
+
+                <div class="flex gap-2">
+                    <input type="text" id="ai-input" placeholder="Ask about music..."
+                        class="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-primary">
+                    <button id="ai-send" class="control-btn !px-6">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
                 </div>
-            </div>
-            
-            <div class="flex gap-2">
-                <input type="text" id="ai-input" placeholder="Ask about music..." 
-                       class="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:border-primary">
-                <button id="ai-send" class="control-btn !px-6">
-                    <i class="fas fa-paper-plane"></i>
-                </button>
-            </div>
-        </div>
-    </div>
+            </div> <!-- Close ai-chat-modal -->
+        </div> <!-- Close player-card -->
+    </div> <!-- Close player-sidebar -->
+    </div> <!-- Close main-grid -->
 
     <!-- Settings Modal -->
     <div class="modal-overlay" id="settings-modal">
         <div class="modal-content">
             <h3 class="text-xl font-bold mb-6">Settings</h3>
-            
+
             <div class="space-y-6">
                 <div>
                     <h4 class="font-semibold mb-3 text-gray-300">Audio Quality</h4>
                     <div class="space-y-2">
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="radio" name="quality" value="low" class="hidden peer">
-                            <div class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
+                            <div
+                                class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
                                 <div class="w-2 h-2 rounded-full bg-primary hidden peer-checked:block"></div>
                             </div>
                             <span>Low (128kbps)</span>
                         </label>
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="radio" name="quality" value="medium" class="hidden peer" checked>
-                            <div class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
+                            <div
+                                class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
                                 <div class="w-2 h-2 rounded-full bg-primary hidden peer-checked:block"></div>
                             </div>
                             <span>Medium (192kbps)</span>
                         </label>
                         <label class="flex items-center gap-3 cursor-pointer">
                             <input type="radio" name="quality" value="high" class="hidden peer">
-                            <div class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
+                            <div
+                                class="w-4 h-4 rounded-full border-2 border-gray-600 peer-checked:border-primary flex items-center justify-center">
                                 <div class="w-2 h-2 rounded-full bg-primary hidden peer-checked:block"></div>
                             </div>
                             <span>High (320kbps)</span>
@@ -852,8 +930,10 @@
             </div>
 
             <div class="flex justify-end gap-3 mt-8">
-                <button id="close-settings-btn" class="control-btn !px-6 !bg-transparent border border-gray-600">Close</button>
-                <button id="save-settings-btn" class="control-btn !px-6 !bg-gradient-to-r from-primary to-accent">Save</button>
+                <button id="close-settings-btn"
+                    class="control-btn !px-6 !bg-transparent border border-gray-600">Close</button>
+                <button id="save-settings-btn"
+                    class="control-btn !px-6 !bg-gradient-to-r from-primary to-accent">Save</button>
             </div>
         </div>
     </div>
@@ -879,7 +959,7 @@
             initElements() {
                 // Audio elements
                 this.audioPlayer = document.getElementById('audio-player');
-                
+
                 // Player controls
                 this.playPauseBtn = document.getElementById('play-pause-btn');
                 this.playIcon = document.getElementById('play-icon');
@@ -889,29 +969,32 @@
                 this.repeatBtn = document.getElementById('repeat-btn');
                 this.muteBtn = document.getElementById('mute-btn');
                 this.eqBtn = document.getElementById('eq-btn');
-                
+
                 // Volume elements
                 this.volumeSlider = document.getElementById('volume-slider');
                 this.volumePopup = document.getElementById('volume-popup');
-                
+
                 // EQ elements
                 this.eqPopup = document.getElementById('eq-popup');
                 this.eqSliders = document.querySelectorAll('#eq-popup input[type="range"]');
-                
+
                 // Progress elements
-                this.progressFill = document.getElementById('progress-fill');
                 this.progressContainer = document.getElementById('progress-container');
+                this.progressFill = document.getElementById('progress-fill');
                 this.currentTimeEl = document.getElementById('current-time');
+                this.remainingTimeEl = document.getElementById('remaining-time');
                 this.durationEl = document.getElementById('duration');
-                
+                this.volumeSlider = document.getElementById('volume-slider');
+
                 // Track info
                 this.trackTitle = document.getElementById('track-title');
                 this.trackArtist = document.getElementById('track-artist');
                 this.albumArt = document.getElementById('album-art');
-                this.diskContainer = document.getElementById('disk-container');
+                this.artContainer = document.getElementById('art-container');
+                this.artGlow = document.getElementById('art-glow');
                 this.artistInfoBtn = document.getElementById('artist-info-btn');
                 this.likeBtn = document.getElementById('like-btn');
-                
+
                 // Playlist elements
                 this.playlistContainer = document.getElementById('playlist-container');
                 this.emptyPlaylist = document.getElementById('empty-playlist');
@@ -920,7 +1003,7 @@
                 this.addMusicBtn = document.getElementById('add-music-btn');
                 this.fileInput = document.getElementById('file-input');
                 this.uploadBtn = document.getElementById('upload-btn');
-                
+
                 // Tab navigation
                 this.sidebarIcons = document.querySelectorAll('.sidebar-icon[data-tab]');
                 this.tabContents = {
@@ -928,7 +1011,7 @@
                     lyrics: document.getElementById('lyrics-view'),
                     stats: document.getElementById('stats-view')
                 };
-                
+
                 // AI Assistant
                 this.aiAssistantBtn = document.getElementById('ai-assistant-btn');
                 this.aiChatModal = document.getElementById('ai-chat-modal');
@@ -936,17 +1019,17 @@
                 this.aiInput = document.getElementById('ai-input');
                 this.aiSendBtn = document.getElementById('ai-send');
                 this.aiChatMessages = document.getElementById('ai-chat-messages');
-                
+
                 // Settings
                 this.settingsBtn = document.getElementById('settings-btn');
                 this.settingsModal = document.getElementById('settings-modal');
                 this.closeSettingsBtn = document.getElementById('close-settings-btn');
                 this.saveSettingsBtn = document.getElementById('save-settings-btn');
-                
+
                 // Visualizer
                 this.visualizerCanvas = document.getElementById('visualizer');
                 this.visualizerCtx = this.visualizerCanvas.getContext('2d');
-                
+
                 // Stats elements
                 this.totalPlaysEl = document.getElementById('total-plays');
                 this.listeningTimeEl = document.getElementById('listening-time');
@@ -977,25 +1060,25 @@
             initAudioContext() {
                 try {
                     this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                    
+
                     // Create filter nodes for equalizer
                     this.bassFilter = this.audioContext.createBiquadFilter();
                     this.bassFilter.type = 'lowshelf';
                     this.bassFilter.frequency.value = 100;
-                    
+
                     this.midFilter = this.audioContext.createBiquadFilter();
                     this.midFilter.type = 'peaking';
                     this.midFilter.frequency.value = 1500;
                     this.midFilter.Q.value = 1;
-                    
+
                     this.trebleFilter = this.audioContext.createBiquadFilter();
                     this.trebleFilter.type = 'highshelf';
                     this.trebleFilter.frequency.value = 3000;
-                    
+
                     // Create analyzer for visualizer
                     this.analyzer = this.audioContext.createAnalyser();
                     this.analyzer.fftSize = 256;
-                    
+
                     // Connect audio nodes
                     this.source = this.audioContext.createMediaElementSource(this.audioPlayer);
                     this.source.connect(this.bassFilter);
@@ -1003,12 +1086,12 @@
                     this.midFilter.connect(this.trebleFilter);
                     this.trebleFilter.connect(this.analyzer);
                     this.analyzer.connect(this.audioContext.destination);
-                    
+
                     // Initialize EQ
                     this.updateEqualizer('bass', 0);
                     this.updateEqualizer('mid', 0);
                     this.updateEqualizer('treble', 0);
-                    
+
                 } catch (e) {
                     console.warn('Web Audio API not supported:', e);
                 }
@@ -1021,11 +1104,11 @@
                 this.nextBtn.addEventListener('click', () => this.nextTrack());
                 this.shuffleBtn.addEventListener('click', () => this.toggleShuffle());
                 this.repeatBtn.addEventListener('click', () => this.toggleRepeat());
-                
+
                 // Volume controls
                 this.muteBtn.addEventListener('click', () => this.toggleMute());
                 this.volumeSlider.addEventListener('input', (e) => this.setVolume(e.target.value / 100));
-                
+
                 // Show/hide volume popup
                 this.muteBtn.addEventListener('mouseenter', () => this.volumePopup.classList.add('visible'));
                 this.volumePopup.addEventListener('mouseenter', () => this.volumePopup.classList.add('visible'));
@@ -1035,20 +1118,20 @@
                     }
                 });
                 this.volumePopup.addEventListener('mouseleave', () => this.volumePopup.classList.remove('visible'));
-                
+
                 // EQ controls
                 this.eqBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     this.eqPopup.classList.toggle('visible');
                 });
-                
+
                 // Close EQ popup when clicking outside
                 document.addEventListener('click', (e) => {
                     if (!this.eqPopup.contains(e.target) && e.target !== this.eqBtn) {
                         this.eqPopup.classList.remove('visible');
                     }
                 });
-                
+
                 this.eqSliders.forEach(slider => {
                     slider.addEventListener('input', (e) => {
                         const band = e.target.dataset.band;
@@ -1056,7 +1139,7 @@
                         this.updateEqualizer(band, value);
                     });
                 });
-                
+
                 // Progress bar
                 this.progressContainer.addEventListener('click', (e) => this.seek(e));
                 this.audioPlayer.addEventListener('timeupdate', () => this.updateProgress());
@@ -1064,17 +1147,17 @@
                     this.durationEl.textContent = this.formatTime(this.audioPlayer.duration);
                 });
                 this.audioPlayer.addEventListener('ended', () => this.handleTrackEnd());
-                
+
                 // File handling
                 this.uploadBtn.addEventListener('click', () => this.fileInput.click());
                 this.addMusicBtn.addEventListener('click', () => this.fileInput.click());
                 this.fileInput.addEventListener('change', (e) => this.handleFiles(e.target.files));
-                
+
                 // Playlist controls
                 this.clearPlaylistBtn.addEventListener('click', () => this.clearPlaylist());
                 this.shuffleAllBtn.addEventListener('click', () => this.shufflePlaylist());
                 this.likeBtn.addEventListener('click', () => this.toggleLike());
-                
+
                 // Tab navigation
                 this.sidebarIcons.forEach(icon => {
                     icon.addEventListener('click', () => {
@@ -1084,7 +1167,7 @@
                         }
                     });
                 });
-                
+
                 // AI Assistant
                 this.aiAssistantBtn.addEventListener('click', () => this.aiChatModal.classList.add('active'));
                 this.closeAiBtn.addEventListener('click', () => this.aiChatModal.classList.remove('active'));
@@ -1092,12 +1175,12 @@
                 this.aiInput.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') this.handleAiMessage();
                 });
-                
+
                 // Settings
                 this.settingsBtn.addEventListener('click', () => this.settingsModal.classList.add('active'));
                 this.closeSettingsBtn.addEventListener('click', () => this.settingsModal.classList.remove('active'));
                 this.saveSettingsBtn.addEventListener('click', () => this.saveSettings());
-                
+
                 // Theme buttons
                 document.querySelectorAll('.theme-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
@@ -1106,19 +1189,19 @@
                         this.applyTheme(btn.dataset.theme);
                     });
                 });
-                
+
                 // Drag and drop
                 document.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     document.body.style.backgroundColor = 'rgba(139, 92, 246, 0.1)';
                 });
-                
+
                 document.addEventListener('dragleave', (e) => {
                     if (!e.relatedTarget || e.relatedTarget.nodeName === 'HTML') {
                         document.body.style.backgroundColor = '';
                     }
                 });
-                
+
                 document.addEventListener('drop', (e) => {
                     e.preventDefault();
                     document.body.style.backgroundColor = '';
@@ -1128,18 +1211,18 @@
 
             initVisualizer() {
                 if (!this.analyzer) return;
-                
+
                 const resizeCanvas = () => {
                     this.visualizerCanvas.width = this.visualizerCanvas.offsetWidth;
                     this.visualizerCanvas.height = this.visualizerCanvas.offsetHeight;
                 };
-                
+
                 resizeCanvas();
                 window.addEventListener('resize', resizeCanvas);
-                
+
                 this.bufferLength = this.analyzer.frequencyBinCount;
                 this.dataArray = new Uint8Array(this.bufferLength);
-                
+
                 this.drawVisualizer();
             }
 
@@ -1148,44 +1231,44 @@
                     requestAnimationFrame(() => this.drawVisualizer());
                     return;
                 }
-                
+
                 this.analyzer.getByteFrequencyData(this.dataArray);
-                
+
                 this.visualizerCtx.clearRect(0, 0, this.visualizerCanvas.width, this.visualizerCanvas.height);
-                
+
                 const barWidth = (this.visualizerCanvas.width / this.bufferLength) * 2.5;
                 let barHeight;
                 let x = 0;
-                
+
                 for (let i = 0; i < this.bufferLength; i++) {
                     barHeight = this.dataArray[i] * (this.visualizerCanvas.height / 256);
-                    
+
                     // Create gradient for each bar
                     const gradient = this.visualizerCtx.createLinearGradient(0, 0, 0, this.visualizerCanvas.height);
                     gradient.addColorStop(0, '#8b5cf6');
                     gradient.addColorStop(0.5, '#0ea5e9');
                     gradient.addColorStop(1, '#ec4899');
-                    
+
                     this.visualizerCtx.fillStyle = gradient;
                     this.visualizerCtx.fillRect(x, this.visualizerCanvas.height - barHeight, barWidth, barHeight);
-                    
+
                     x += barWidth + 1;
                 }
-                
+
                 requestAnimationFrame(() => this.drawVisualizer());
             }
 
             createParticles() {
                 const container = document.getElementById('bg-animation');
                 const colors = ['#8b5cf6', '#0ea5e9', '#ec4899'];
-                
+
                 for (let i = 0; i < 20; i++) {
                     const particle = document.createElement('div');
                     particle.className = 'particle';
-                    
+
                     const size = Math.random() * 100 + 50;
                     const color = colors[Math.floor(Math.random() * colors.length)];
-                    
+
                     particle.style.width = `${size}px`;
                     particle.style.height = `${size}px`;
                     particle.style.left = `${Math.random() * 100}%`;
@@ -1194,48 +1277,62 @@
                     particle.style.opacity = Math.random() * 0.1 + 0.05;
                     particle.style.animationDuration = `${Math.random() * 20 + 10}s`;
                     particle.style.animationDelay = `${Math.random() * 5}s`;
-                    
+
                     container.appendChild(particle);
                 }
             }
 
             async playTrack(index) {
                 if (index < 0 || index >= this.tracks.length) return;
-                
+
                 this.currentTrackIndex = index;
                 const track = this.tracks[this.currentTrackIndex];
-                
+
                 try {
                     // Resume audio context if suspended
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         await this.audioContext.resume();
                     }
-                    
-                    const objectUrl = URL.createObjectURL(track.file);
-                    this.audioPlayer.src = objectUrl;
-                    
-                    // Wait for metadata to load
-                    await new Promise((resolve) => {
-                        this.audioPlayer.addEventListener('loadedmetadata', resolve, { once: true });
-                    });
-                    
-                    await this.audioPlayer.play();
-                    
+
+                    let src;
+                    if (track.file) {
+                        src = URL.createObjectURL(track.file);
+                    } else if (track.url) {
+                        if (track.source === 'youtube') {
+                            // For now, we can't directly play YouTube URLs in audio tag without backend processing
+                            // We'll show a notification
+                            alert(`YouTube Playback: ${track.title}\n(Note: Direct playback requires backend stream extraction)`);
+                            return;
+                        }
+                        src = track.url;
+                    }
+
+                    if (src) {
+                        this.audioPlayer.src = src;
+
+                        // Wait for metadata to load
+                        await new Promise((resolve) => {
+                            this.audioPlayer.addEventListener('loadedmetadata', resolve, { once: true });
+                        });
+
+                        await this.audioPlayer.play();
+                    }
+
                     this.updateTrackInfo(track);
                     this.updatePlaylistUI();
                     this.updateStats();
-                    
+
                     // Update playback stats
                     this.playbackStats.totalPlays++;
                     this.playbackStats.artistPlays[track.artist] = (this.playbackStats.artistPlays[track.artist] || 0) + 1;
                     this.playbackStats.listeningTime += Math.floor(this.audioPlayer.duration / 60);
-                    
+
                     // Check if track is liked
                     this.isLiked = this.playbackStats.likedTracks.has(track.title + track.artist);
                     this.updateLikeButton();
-                    
+
                     this.saveToLocalStorage();
-                    
+
                 } catch (error) {
                     console.error('Error playing track:', error);
                 }
@@ -1246,33 +1343,31 @@
                 this.trackArtist.textContent = track.artist;
                 this.albumArt.src = track.picture || 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800';
                 this.artistInfoBtn.disabled = !track.artist || track.artist === 'Unknown Artist';
-                
-                // Enable disk spin
-                this.diskContainer.classList.add('playing');
             }
 
             togglePlayPause() {
                 if (this.tracks.length === 0) return;
-                
+
                 if (this.currentTrackIndex === -1) {
                     this.playTrack(0);
                     return;
                 }
-                
+
                 if (this.audioPlayer.paused) {
                     this.audioPlayer.play();
-                    this.playIcon.className = 'fas fa-pause';
-                    this.diskContainer.classList.add('playing');
+                    this.playIcon.className = 'fas fa-pause text-3xl';
+                    // Optional: Add scale effect to art container
+                    if (this.artContainer) this.artContainer.style.transform = "scale(1.05)";
                 } else {
                     this.audioPlayer.pause();
-                    this.playIcon.className = 'fas fa-play';
-                    this.diskContainer.classList.remove('playing');
+                    this.playIcon.className = 'fas fa-play text-3xl ml-1';
+                    if (this.artContainer) this.artContainer.style.transform = "scale(1)";
                 }
             }
 
             nextTrack() {
                 if (this.tracks.length === 0) return;
-                
+
                 let newIndex;
                 if (this.isShuffle) {
                     do {
@@ -1281,13 +1376,13 @@
                 } else {
                     newIndex = (this.currentTrackIndex + 1) % this.tracks.length;
                 }
-                
+
                 this.playTrack(newIndex);
             }
 
             prevTrack() {
                 if (this.tracks.length === 0) return;
-                
+
                 let newIndex = this.currentTrackIndex - 1;
                 if (newIndex < 0) newIndex = this.tracks.length - 1;
                 this.playTrack(newIndex);
@@ -1311,20 +1406,23 @@
             toggleRepeat() {
                 this.repeatState = (this.repeatState + 1) % 3;
                 this.repeatBtn.classList.toggle('active', this.repeatState > 0);
-                
+
                 if (this.repeatState === 2) {
-                    this.repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i>';
+                    this.repeatBtn.innerHTML = '<i class="fas fa-redo-alt"></i><span class="absolute text-[8px] font-bold top-2 right-2">1</span>';
                     this.repeatBtn.title = 'Repeat One';
+                } else if (this.repeatState === 1) {
+                    this.repeatBtn.innerHTML = '<i class="fas fa-redo"></i>';
+                    this.repeatBtn.title = 'Repeat All';
                 } else {
                     this.repeatBtn.innerHTML = '<i class="fas fa-redo"></i>';
-                    this.repeatBtn.title = this.repeatState === 1 ? 'Repeat All' : 'Repeat Off';
+                    this.repeatBtn.title = 'Repeat Off';
                 }
             }
 
             toggleMute() {
                 this.isMuted = !this.isMuted;
                 this.audioPlayer.muted = this.isMuted;
-                
+
                 const icon = this.muteBtn.querySelector('i');
                 if (this.isMuted) {
                     icon.className = 'fas fa-volume-mute';
@@ -1340,7 +1438,7 @@
             setVolume(value) {
                 this.volume = value;
                 this.audioPlayer.volume = value;
-                
+
                 const icon = this.muteBtn.querySelector('i');
                 if (this.isMuted) {
                     icon.className = 'fas fa-volume-mute';
@@ -1355,9 +1453,9 @@
 
             updateEqualizer(band, value) {
                 if (!this.audioContext) return;
-                
+
                 this.equalizer[band] = value;
-                
+
                 switch (band) {
                     case 'bass':
                         this.bassFilter.gain.value = value;
@@ -1376,7 +1474,7 @@
                 const clickX = e.clientX - rect.left;
                 const width = rect.width;
                 const duration = this.audioPlayer.duration;
-                
+
                 if (duration) {
                     this.audioPlayer.currentTime = (clickX / width) * duration;
                 }
@@ -1384,7 +1482,7 @@
 
             updateProgress() {
                 const { duration, currentTime } = this.audioPlayer;
-                
+
                 if (duration) {
                     const progressPercent = (currentTime / duration) * 100;
                     this.progressFill.style.width = `${progressPercent}%`;
@@ -1401,20 +1499,20 @@
 
             async handleFiles(files) {
                 const audioFiles = Array.from(files).filter(file => file.type.startsWith('audio/'));
-                
+
                 if (audioFiles.length === 0) return;
-                
+
                 // Hide empty playlist message
                 if (this.emptyPlaylist) {
                     this.emptyPlaylist.style.display = 'none';
                 }
-                
+
                 for (const file of audioFiles) {
                     await this.processAudioFile(file);
                 }
-                
+
                 this.updatePlaylistUI();
-                
+
                 // Auto-play first track if none is playing
                 if (this.currentTrackIndex === -1 && this.tracks.length > 0) {
                     await this.playTrack(0);
@@ -1427,12 +1525,12 @@
                         onSuccess: (tag) => {
                             const { title, artist, album, picture } = tag.tags;
                             let imageSrc = null;
-                            
+
                             if (picture) {
                                 const base64String = btoa(String.fromCharCode.apply(null, picture.data));
                                 imageSrc = `data:${picture.format};base64,${base64String}`;
                             }
-                            
+
                             const track = {
                                 title: title || file.name.replace(/\.[^/.]+$/, ""),
                                 artist: artist || "Unknown Artist",
@@ -1440,7 +1538,7 @@
                                 picture: imageSrc,
                                 file: file
                             };
-                            
+
                             this.tracks.push(track);
                             resolve(track);
                         },
@@ -1452,7 +1550,7 @@
                                 picture: null,
                                 file: file
                             };
-                            
+
                             this.tracks.push(track);
                             resolve(track);
                         }
@@ -1462,16 +1560,16 @@
 
             updatePlaylistUI() {
                 this.playlistContainer.innerHTML = '';
-                
+
                 this.tracks.forEach((track, index) => {
                     const item = document.createElement('div');
                     item.className = 'playlist-item';
                     if (index === this.currentTrackIndex) {
                         item.classList.add('active');
                     }
-                    
+
                     const isLiked = this.playbackStats.likedTracks.has(track.title + track.artist);
-                    
+
                     item.innerHTML = `
                         <div class="flex items-center gap-4 flex-1">
                             <div class="relative">
@@ -1495,25 +1593,25 @@
                             </button>
                         </div>
                     `;
-                    
+
                     item.addEventListener('click', (e) => {
                         if (!e.target.closest('button')) {
                             this.playTrack(index);
                         }
                     });
-                    
+
                     const likeBtn = item.querySelector('.like-track-btn');
                     likeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         this.toggleTrackLike(index);
                     });
-                    
+
                     const removeBtn = item.querySelector('.remove-track-btn');
                     removeBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         this.removeTrack(index);
                     });
-                    
+
                     this.playlistContainer.appendChild(item);
                 });
             }
@@ -1521,23 +1619,23 @@
             toggleTrackLike(index) {
                 const track = this.tracks[index];
                 const key = track.title + track.artist;
-                
+
                 if (this.playbackStats.likedTracks.has(key)) {
                     this.playbackStats.likedTracks.delete(key);
                 } else {
                     this.playbackStats.likedTracks.add(key);
                 }
-                
+
                 this.updatePlaylistUI();
                 this.saveToLocalStorage();
             }
 
             toggleLike() {
                 if (this.currentTrackIndex === -1) return;
-                
+
                 const track = this.tracks[this.currentTrackIndex];
                 const key = track.title + track.artist;
-                
+
                 if (this.playbackStats.likedTracks.has(key)) {
                     this.playbackStats.likedTracks.delete(key);
                     this.isLiked = false;
@@ -1545,7 +1643,7 @@
                     this.playbackStats.likedTracks.add(key);
                     this.isLiked = true;
                 }
-                
+
                 this.updateLikeButton();
                 this.updatePlaylistUI();
                 this.saveToLocalStorage();
@@ -1564,25 +1662,25 @@
 
             removeTrack(index) {
                 this.tracks.splice(index, 1);
-                
+
                 if (this.currentTrackIndex === index) {
                     this.currentTrackIndex = -1;
                     this.resetPlayer();
                 } else if (this.currentTrackIndex > index) {
                     this.currentTrackIndex--;
                 }
-                
+
                 if (this.tracks.length === 0) {
                     this.emptyPlaylist.style.display = 'block';
                 }
-                
+
                 this.updatePlaylistUI();
                 this.saveToLocalStorage();
             }
 
             clearPlaylist() {
                 if (!confirm('Clear entire playlist?')) return;
-                
+
                 this.tracks = [];
                 this.currentTrackIndex = -1;
                 this.resetPlayer();
@@ -1593,19 +1691,19 @@
 
             shufflePlaylist() {
                 if (this.tracks.length < 2) return;
-                
+
                 // Fisher-Yates shuffle
                 for (let i = this.tracks.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [this.tracks[i], this.tracks[j]] = [this.tracks[j], this.tracks[i]];
                 }
-                
+
                 // Update current index if needed
                 if (this.currentTrackIndex !== -1) {
                     const currentTrack = this.tracks[this.currentTrackIndex];
                     this.currentTrackIndex = this.tracks.findIndex(t => t === currentTrack);
                 }
-                
+
                 this.updatePlaylistUI();
             }
 
@@ -1627,12 +1725,12 @@
             updateStats() {
                 this.totalPlaysEl.textContent = this.playbackStats.totalPlays;
                 this.listeningTimeEl.textContent = `${this.playbackStats.listeningTime} min`;
-                
+
                 // Update top artists
                 const topArtists = Object.entries(this.playbackStats.artistPlays)
                     .sort((a, b) => b[1] - a[1])
                     .slice(0, 3);
-                
+
                 this.topArtistsEl.innerHTML = topArtists.map(([artist, plays]) => `
                     <div class="flex justify-between items-center py-2 border-b border-gray-800 last:border-0">
                         <span class="truncate">${artist}</span>
@@ -1645,11 +1743,11 @@
                 // Update sidebar icons
                 this.sidebarIcons.forEach(i => i.classList.remove('active'));
                 icon.classList.add('active');
-                
+
                 // Update tab contents
                 Object.values(this.tabContents).forEach(content => content.classList.add('hidden'));
                 this.tabContents[tabName].classList.remove('hidden');
-                
+
                 // Update stats if needed
                 if (tabName === 'stats') {
                     this.updateStats();
@@ -1659,19 +1757,19 @@
             async handleAiMessage() {
                 const message = this.aiInput.value.trim();
                 if (!message) return;
-                
+
                 // Add user message
                 this.addAiMessage(message, 'user');
                 this.aiInput.value = '';
-                
+
                 // Show typing indicator
                 const typingIndicator = this.addAiMessage('Typing...', 'ai');
                 typingIndicator.classList.add('italic', 'text-gray-400');
-                
+
                 // Simulate AI response (replace with actual API call)
                 setTimeout(() => {
                     typingIndicator.remove();
-                    
+
                     const responses = [
                         `Based on your current playlist, I recommend exploring artists like <span class="text-primary">ODESZA</span> or <span class="text-primary">Flume</span>.`,
                         `The track you're listening to is in the key of C minor with a BPM around 128.`,
@@ -1679,7 +1777,7 @@
                         `Your listening pattern shows a preference for upbeat, energetic music during daytime hours.`,
                         `The artist you're listening to has collaborated with several Grammy-winning producers.`
                     ];
-                    
+
                     const response = responses[Math.floor(Math.random() * responses.length)];
                     this.addAiMessage(response, 'ai');
                 }, 1500);
@@ -1689,27 +1787,27 @@
                 const messageDiv = document.createElement('div');
                 messageDiv.className = `ai-message glass-card p-4 rounded-2xl max-w-[80%] ${sender === 'user' ? 'ml-auto bg-primary/20' : ''}`;
                 messageDiv.innerHTML = `<p class="text-sm">${content}</p>`;
-                
+
                 this.aiChatMessages.appendChild(messageDiv);
                 this.aiChatMessages.scrollTop = this.aiChatMessages.scrollHeight;
-                
+
                 return messageDiv;
             }
 
             saveSettings() {
                 const quality = document.querySelector('input[name="quality"]:checked').value;
                 const theme = document.querySelector('.theme-btn.active').dataset.theme;
-                
+
                 localStorage.setItem('nexus_quality', quality);
                 localStorage.setItem('nexus_theme', theme);
-                
+
                 this.settingsModal.classList.remove('active');
                 this.applyTheme(theme);
             }
 
             applyTheme(theme) {
                 const root = document.documentElement;
-                
+
                 switch (theme) {
                     case 'blue':
                         root.style.setProperty('--primary', '#0ea5e9');
@@ -1734,18 +1832,18 @@
                 const savedTheme = localStorage.getItem('nexus_theme') || 'purple';
                 document.querySelector(`[data-theme="${savedTheme}"]`).classList.add('active');
                 this.applyTheme(savedTheme);
-                
+
                 // Load quality setting
                 const savedQuality = localStorage.getItem('nexus_quality') || 'medium';
                 document.querySelector(`input[value="${savedQuality}"]`).checked = true;
-                
+
                 // Load playback stats
                 const savedStats = localStorage.getItem('nexus_stats');
                 if (savedStats) {
                     this.playbackStats = JSON.parse(savedStats);
                     this.playbackStats.likedTracks = new Set(this.playbackStats.likedTracks);
                 }
-                
+
                 // Load tracks (in a real app, you'd load from IndexedDB)
                 const savedTracks = localStorage.getItem('nexus_tracks');
                 if (savedTracks) {
@@ -1761,16 +1859,18 @@
                     likedTracks: Array.from(this.playbackStats.likedTracks)
                 };
                 localStorage.setItem('nexus_stats', JSON.stringify(statsToSave));
-                
+
                 // In production, save tracks to IndexedDB
                 // localStorage is not suitable for large file data
             }
         }
-
-        // Initialize player when DOM is loaded
+    </script>
+    <script src="youtube.js"></script>
+    <script>
+        // Initialize NexusPlayer
         document.addEventListener('DOMContentLoaded', () => {
             window.player = new NexusPlayer();
-            
+
             // Set initial volume
             window.player.setVolume(0.7);
         });

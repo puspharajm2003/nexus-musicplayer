@@ -234,7 +234,7 @@
                 const result = await window.authAPI.login(email, password);
                 if (result.success) {
                     localStorage.setItem('nexus_user', JSON.stringify(result.user));
-                    window.location.href = 'test.html';
+                    window.location.href = 'index.html';
                 } else {
                     errorMsg.textContent = result.error;
                 }
@@ -257,7 +257,7 @@
                 const result = await window.authAPI.signup(username, email, password);
                 if (result.success) {
                     localStorage.setItem('nexus_user', JSON.stringify(result.user));
-                    window.location.href = 'test.html';
+                    window.location.href = 'index.html';
                 } else {
                     errorMsg.textContent = result.error;
                 }

@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  songs        Song[]
+  playlists    Playlist[]
+
+  @@map("users")
+}
+
+model Song {
+  id        Int      @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  title     String
+  artist    String?
+  url       String?
+  thumbnail String?
+  duration  String?
+  source    String?  @default("local")
+  videoId   String?  @map("video_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User?    @relation(fields: [userId], references: [id])
+  
+  playlistSongs PlaylistSong[]
+
+  @@map("songs") 
+}
+
+model Playlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+  songs     PlaylistSong[]
+
+  @@map("playlists")
+}
+
+model PlaylistSong {
+  playlistId Int @map("playlist_id")
+  songId     Int @map("song_id")
+  playlist   Playlist @relation(fields: [playlistId], references: [id])
+  song       Song     @relation(fields: [songId], references: [id]) // Renamed to simple 'Song' for model reference
+
+  @@id([playlistId, songId])
+  @@map("playlist_songs")
+}
